@@ -19,16 +19,19 @@ func (pq priorityQueue) Swap(i, j int) {
 
 // Push pushes the element x onto the queue.
 func (pq *priorityQueue) Push(x interface{}) {
-	item := x.(*mapCacheEntry)
+	item, ok := x.(*mapCacheEntry)
+	if !ok {
+		return
+	}
+
 	*pq = append(*pq, item)
 }
 
 // Pop removes and returns the minimum element (according to Less) from the queue.
 func (pq *priorityQueue) Pop() interface{} {
-	old := *pq
-	n := len(old)
-	item := old[n-1]
-	old[n-1] = nil // Avoid memory leak
-	*pq = old[0 : n-1]
+	n := len(*pq)
+	item := (*pq)[n-1]
+	(*pq)[n-1] = nil
+	*pq = (*pq)[:n-1]
 	return item
 }
